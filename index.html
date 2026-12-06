@@ -255,5 +255,33 @@ showTwinMemories();
 
   <p style="font-size:12px; margin-top:15px;">Calendar saving and automatic reminders are planned features.</p>
 </section>
+ <section id="family-story-vault" style="padding:30px 20px; margin:30px 0; background:#fff8e9; border-radius:16px; color:#333; text-align:center;">
+  <h2>📖 Family Story Vault™</h2>
+  <p>Every family has a story. Let's keep yours alive.</p>
+  <p>Preserve the voices, recipes, photographs, traditions, and memories that make your family special.</p>
+
+  <label for="fsv-name">Who is sharing this memory?</label>
+  <input id="fsv-name" type="text" placeholder="Enter loved one's name" style="display:block; width:90%; padding:12px; margin:10px auto;">
+
+  <label for="fsv-type">What would you like to preserve?</label>
+  <select id="fsv-type" style="display:block; width:95%; padding:12px; margin:10px auto;">
+    <option>Family Story</option>
+    <option>Favorite Recipe</option>
+    <option>Family Tradition</option>
+    <option>Childhood Memory</option>
+    <option>Life Lesson</option>
+    <option>Special Family Memory</option>
+  </select>
+
+  <label for="fsv-story">Write your family memory</label>
+  <textarea id="fsv-story" rows="5" placeholder="Share a special story, recipe, tradition, or memory..." style="display:block; width:90%; padding:12px; margin:10px auto;"></textarea>
+
+  <label for="fsv-photo">Add a family photograph</label>
+  <input id="fsv-photo" type="file" accept="image/*" style="display:block; width:90%; padding:12px; margin:10px auto;">
+
+  <button type="button" onclick="alert('Family Story Vault is a preview. Secure photo and memory storage is coming soon!')" style="padding:14px 22px; background:#98703b; color:white; border:0; border-radius:10px; font-size:16px;">Preserve This Memory ❤️</button>
+
+  <p style="font-size:12px; margin-top:15px;">Secure family storage and sharing controls are planned features.</p>
+</section>
 </body>
 </html>
