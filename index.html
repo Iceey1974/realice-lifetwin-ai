@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealIce LifeTwin AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101b;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#17172c,#49306c)}
+h1{font-size:32px;margin:0;color:#d9b5ff}
+header p{font-size:17px;letter-spacing:2px}
+main{max-width:650px;margin:auto;padding:20px}
+section{background:#1c1c2d;padding:22px;border-radius:16px;margin:18px 0}
+h2{color:#d9b5ff}
+input[type=file]{width:100%;padding:15px;background:#292940;border-radius:9px;color:white;margin:12px 0}
+label{display:block;margin-top:15px}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#a66bea;color:white;font-size:17px;font-weight:bold;margin-top:15px}
+.plan{border:1px solid #a66bea;padding:15px;border-radius:12px;margin:12px 0}
+.price{font-size:25px;color:#d9b5ff;font-weight:bold}
+small{color:#c5bfd1}
+footer{text-align:center;padding:25px;color:#aaa}
+#photoPreview{max-width:100%;max-height:220px;display:none;margin-top:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>RealIce LifeTwin AI</h1>
+<p>NEVER SAY GOODBYE</p>
+<h3>Keep Their Voice. Keep Their Memories.</h3>
+</header>
+<main>
+<section>
+<h2>Create Your LifeTwin</h2>
+<p>Bring a loved one's memories to life with an AI-powered digital twin.</p>
+
+<label>Upload a photo</label>
+<input type="file" id="photo" accept="image/*">
+<img id="photoPreview" alt="Photo preview">
+
+<label>Upload a voice recording</label>
+<input type="file" id="voice" accept="audio/*">
+
+<label>
+<input type="checkbox" id="consent">
+ I confirm I have permission to use this person's photo and voice.
+</label>
+
+<button onclick="createTwin()">Create My LifeTwin</button>
+<p id="message"></p>
+</section>
+
+<section>
+<h2>Choose Your Membership</h2>
+<p>Start with a 14-day free trial.</p>
+
+<div class="plan">
+<h3>Weekly Membership</h3>
+<div class="price">$9.99 / week</div>
+<small>14-day free trial, then weekly billing.</small>
+</div>
+
+<div class="plan">
+<h3>Monthly Membership</h3>
+<div class="price">$29.99 / month</div>
+<small>14-day free trial, then monthly billing.</small>
+</div>
+
+<button onclick="alert('Membership checkout will be connected during setup.')">Start My Free Trial</button>
+</section>
+
+<section>
+<h2>Your Memories Matter</h2>
+<p>RealIce LifeTwin AI is designed to help preserve memories through personalized AI experiences.</p>
+<p>Only upload photos and recordings you are authorized to use.</p>
+</section>
+</main>
+<footer>
+RealIce LifeTwin AI © 2026<br>
+Never Say Goodbye ❤️
+</footer>
+
+<script>
+document.getElementById('photo').addEventListener('change',function(){
+const file=this.files[0];
+if(file){
+const preview=document.getElementById('photoPreview');
+preview.src=URL.createObjectURL(file);
+preview.style.display='block';
+}
+});
+
+function createTwin(){
+const photo=document.getElementById('photo').files[0];
+const voice=document.getElementById('voice').files[0];
+const consent=document.getElementById('consent').checked;
+const message=document.getElementById('message');
+
+if(!photo||!voice||!consent){
+message.textContent='Please upload a photo, voice recording and confirm permission.';
+return;
+}
+message.textContent='Your files are selected! AI processing will be connected in the next development stage.';
+}
+</script>
+</body>
+</html>
