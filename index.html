@@ -104,5 +104,102 @@ return;
 message.textContent='Your files are selected! AI processing will be connected in the next development stage.';
 }
 </script>
+
+<section id="lifetwin-memory" style="background:#171729;color:white;padding:24px;border-radius:16px;margin:20px 0;font-family:Arial;">
+  <h2>❤️ LifeTwin Memory™</h2>
+  <p>Your memories, your choice. You are always in control.</p>
+
+  <label>
+    <input type="checkbox" id="memoryEnabled" checked>
+    Turn LifeTwin Memory ON
+  </label>
+
+  <p id="memoryStatus">Memory is ON</p>
+
+  <textarea id="memoryInput" placeholder="Add a memory, story, name, or special date..." style="width:100%;min-height:90px;padding:12px;margin-top:12px;"></textarea>
+
+  <button onclick="saveTwinMemory()">Save Memory</button>
+  <button onclick="clearTwinMemories()">Delete All Memories</button>
+
+  <h3>Your Saved Memories</h3>
+  <div id="memoryList"></div>
+</section>
+
+<script>
+const memoryKey = "realiceTwinMemories";
+
+let twinMemories = JSON.parse(localStorage.getItem(memoryKey) || "[]");
+
+const memoryToggle = document.getElementById("memoryEnabled");
+
+memoryToggle.addEventListener("change", function() {
+  document.getElementById("memoryStatus").textContent =
+    this.checked ? "Memory is ON" : "Memory is OFF";
+});
+
+function saveTwinMemory() {
+  if (!memoryToggle.checked) {
+    alert("Please turn memory ON first.");
+    return;
+  }
+
+  const input = document.getElementById("memoryInput");
+  const value = input.value.trim();
+
+  if (!value) {
+    alert("Please enter a memory first.");
+    return;
+  }
+
+  twinMemories.push(value);
+  localStorage.setItem(memoryKey, JSON.stringify(twinMemories));
+  input.value = "";
+  showTwinMemories();
+}
+
+function showTwinMemories() {
+  const list = document.getElementById("memoryList");
+  list.innerHTML = "";
+
+  twinMemories.forEach((memory, index) => {
+    const item = document.createElement("p");
+    item.textContent = memory + " ";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = function() {
+      const updated = prompt("Edit this memory:", twinMemories[index]);
+      if (updated !== null && updated.trim()) {
+        twinMemories[index] = updated.trim();
+        localStorage.setItem(memoryKey, JSON.stringify(twinMemories));
+        showTwinMemories();
+      }
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = function() {
+      twinMemories.splice(index, 1);
+      localStorage.setItem(memoryKey, JSON.stringify(twinMemories));
+      showTwinMemories();
+    };
+
+    item.appendChild(edit);
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
+}
+
+function clearTwinMemories() {
+  if (confirm("Delete all saved memories?")) {
+    twinMemories = [];
+    localStorage.removeItem(memoryKey);
+    showTwinMemories();
+  }
+}
+
+showTwinMemories();
+</script>
+
 </body>
 </html>
