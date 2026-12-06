@@ -200,6 +200,34 @@ function clearTwinMemories() {
 
 showTwinMemories();
 </script>
+<section id="forever-messages" style="padding:30px 20px; margin:30px 0; background:#fff5f8; border-radius:16px; color:#333; text-align:center;">
+  <h2>❤️ Forever Messages™</h2>
+  <p>Love, memories, and special words that last a lifetime.</p>
+  <p>Prepare a heartfelt message for a child or loved one to receive on a special day.</p>
 
+  <label for="fm-recipient">Who is this message for?</label>
+  <input id="fm-recipient" type="text" placeholder="Enter their name" style="display:block; width:90%; padding:12px; margin:10px auto;">
+
+  <label for="fm-occasion">Choose a special occasion</label>
+  <select id="fm-occasion" style="display:block; width:95%; padding:12px; margin:10px auto;">
+    <option>Graduation</option>
+    <option>Birthday</option>
+    <option>Wedding</option>
+    <option>18th Birthday</option>
+    <option>Birth of a Child</option>
+    <option>Anniversary</option>
+    <option>Other Special Moment</option>
+  </select>
+
+  <label for="fm-date">When should they receive it?</label>
+  <input id="fm-date" type="date" style="display:block; width:90%; padding:12px; margin:10px auto;">
+
+  <label for="fm-message">Write your special message</label>
+  <textarea id="fm-message" rows="5" placeholder="I am so proud of you. I wish I could be there to celebrate this special day..." style="display:block; width:90%; padding:12px; margin:10px auto;"></textarea>
+
+  <button type="button" onclick="alert('Forever Messages is a preview feature. Message scheduling and secure saving are coming soon!')" style="padding:14px 22px; background:#9b315e; color:white; border:0; border-radius:10px; font-size:16px;">Prepare My Forever Message ❤️</button>
+
+  <p style="font-size:12px; margin-top:15px;">AI-created messages and recreated voices will be clearly identified and require appropriate permission.</p>
+</section>
 </body>
 </html>
