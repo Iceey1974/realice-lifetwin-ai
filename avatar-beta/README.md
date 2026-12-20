@@ -1,6 +1,6 @@
 # RealIce LifeTwin AI — private video proof of concept
 
-Status: **development only; not deployed or ready for public users.** Main remains unchanged.
+Status: **development only; not deployed or ready for public users.** Main remains unchanged. The development index now includes a private manually controlled video panel, enabled in the development browser by appending `?avatarBeta=1`; it stays hidden during normal use.
 
 ## Architecture
 - Existing RealIce text/personality/memory service and ElevenLabs test voice stay in place.
@@ -14,11 +14,11 @@ Status: **development only; not deployed or ready for public users.** Main remai
 2. Confirm vendor privacy terms and data handling. For development, use only a synthetic adult face or the authorized tester's own image with clear consent. No real customer/loved-one pictures or sensitive conversations. LemonSlice advised that self-service plans do not offer account-wide training opt-out; Enterprise terms may differ.
 3. Create the necessary secrets directly in Supabase's Edge Function secrets dashboard (never in this repository or chat): `DAILY_API_KEY`, `LEMONSLICE_API_KEY`, `LIFETWIN_AVATAR_TEST_UID`. The switch `LIFETWIN_AVATAR_ENABLED` must remain absent/false until deliberate setup. The function uses the Supabase environment's project API keys, supporting the new and legacy variables.
 4. Review and apply the separate reservation table SQL to a development environment, verify RLS/access privileges, deploy the new edge function only, and verify JWT handling. Existing live functions are not replaced.
-5. Build a gated test UI that supplies existing authenticated session, consent controls and photo bytes to this new endpoint, passes the returned credentials to `AvatarVideoSession`, and calls its `speak(blob)` with existing voice audio. Inject a verified, pinned Daily SDK. Explicitly wire the Stop button, sign-out, photo/profile changes, disclosure expiration, pagehide, and visibility changes to `stop()`. Prevent simultaneous local voice playback or hands-free turns while testing, and do not persist images, session credentials or audio. Do not finalize the UI until browser autoplay and remote track handling have been tested.
+5. The gated interface in this branch supplies the existing authenticated session, consent controls and original photo bytes to the new endpoint, passes the returned credentials to `AvatarVideoSession`, and sends standard Tatiana audio from the existing voice endpoint. Daily JS is pinned to version 0.96.0 and loaded on explicit start. The Stop button, sign-out, scope changes, disclosure expiration and tab/page exit end the session. The microphone and ordinary local voice controls are blocked during video. The development index requires the URL opt-in and backend allowlist; the query flag alone is not an authorization control. Revisit dependency integrity and browser compatibility before deployment. Do not enable or publish until browser autoplay, remote tracks and cancellation have been verified.
 6. Verify remote video, lip sync, user-selected original face, voice alignment, playback completion, disconnection on stop, provider usage and termination, token scope, cost, and mobile behavior. No promised exact match or production-ready video until tested. Ultimately re-evaluate consent, provider data retention, age restrictions, deletion, billing and security before opening the beta to customers.
 
 ## Local automated checks
-Run `node --test avatar-beta/*.test.mjs`. These are mock-provider and protocol tests, not live Daily/LemonSlice tests. Browser audio conversion and remote-video rendering need real device testing.
+Run `node --test avatar-beta/*.test.mjs` (14 tests passed locally, including mocked UI lifecycle). These are mock-provider and protocol tests, not live Daily/LemonSlice tests. The included `node avatar-beta/browser-smoke.cjs` uses a mocked backend and requires Playwright plus an installed Chromium binary (set CHROMIUM_PATH if needed). Browser smoke execution is pending because Chromium was unavailable in the development environment. Browser audio conversion and remote-video rendering need real device testing.
 
 ## References
 - https://lemonslice.com/docs/websocket
