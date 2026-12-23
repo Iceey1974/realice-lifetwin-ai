@@ -32,6 +32,15 @@
 <h3 style="margin-top:0">LifeTwin Avatar — Preview</h3>
 <div id="avatarViewport" style="aspect-ratio:4/3;max-width:520px;margin:auto;border-radius:10px;background:#142642;display:flex;align-items:center;justify-content:center;padding:16px;color:#fff" role="status" aria-live="polite">Avatar video is not connected yet.</div>
 <p class="note">AI recreation, not the actual person. Video will appear here once the secure avatar session is connected and tested.</p>
+<div id="avatarBetaPanel" style="margin-top:14px;text-align:left;border-top:1px solid #80673e;padding-top:12px" aria-label="Private avatar integration preview">
+<h4>Private avatar video test (staging)</h4>
+<p class="note">The saved video transport code is restored. Session authentication between the website and staging service is not connected yet. No video session can start from this preview.</p>
+<label>Test image (JPEG or PNG, under 2 MB)<input id="avatarPhoto" type="file" accept="image/jpeg,image/png" disabled></label>
+<p><label><input id="avatarOwnPhoto" type="checkbox" disabled> I am an adult and own this photo or have a synthetic adult image.</label></p>
+<p><label><input id="avatarPhotoConsent" type="checkbox" disabled> I consent to this test image being sent to LemonSlice when testing is enabled.</label></p>
+<button id="avatarStart" type="button" disabled aria-describedby="avatarStatus">Start private video test</button>
+<p id="avatarStatus" role="status">Not connected: secure staging authentication must be verified first. No credits will be used.</p>
+</div>
 </div><div id="talkBeta" style="border:1px solid #80673e;border-radius:12px;padding:14px;margin-top:16px">
 <h3 style="margin-top:0">Talk to LifeTwin</h3>
 <p class="note">Private microphone beta with optional hands-free turns. In hands-free mode, your microphone automatically listens again after Tatiana finishes speaking. It stops after 30 minutes, 50 spoken messages, silence or an error, or when you tap Stop or leave the page. It never listens while Tatiana is speaking. Messages already sent may still finish processing. Your browser may send microphone audio to its speech recognition provider. The recognized text is automatically sent to LifeTwin when you finish speaking; only the AI reply text is sent to ElevenLabs for voice playback. RealIce does not save microphone recordings. Use fictional details only.</p>
