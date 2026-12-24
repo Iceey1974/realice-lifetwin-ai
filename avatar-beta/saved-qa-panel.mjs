@@ -35,7 +35,7 @@ export function mountSavedAvatarQA({client,root,getState,onVideoChange=()=>{},on
     check.disabled=checkBusy||active()||!ok;
     start.disabled=active()||checkBusy||!ok||Date.now()>checkReadyUntil||checkUser!==s.user||!consent.checked||!usage.checked;
     stopBtn.disabled=!active()||state==="stopping";
-    speak.disabled=state!=="ready"||!ok||!voiceConsent.checked||!s.reply||s.reply.length>1200||instance?.closed;
+    speak.disabled=state!=="ready"||!ok||!voiceConsent.checked||!s.reply||s.reply.length>1200||instance?.closed||instance?.tracks?.get("audio")?.readyState!=="live"||instance?.tracks?.get("video")?.readyState!=="live";
     if(active()&&scope&&(s.user!==scope.user||!s.signedIn||!s.acknowledged||s.hidden||!consent.checked||!usage.checked))void stop("Video ended because the account, consent, or page changed.");
   }
   async function authorized(){
