@@ -20,11 +20,11 @@ async function loadDaily(){
 }
 export function mountSavedAvatarQA({client,root,getState,onVideoChange=()=>{},onBeforeStart=()=>{}}){
   const $=id=>root.querySelector("#"+id);
-  const check=$("savedAvatarCheck"),start=$("savedAvatarStart"),stopBtn=$("savedAvatarStop"),
+  const check=$("savedAvatarCheck"),networkCheck=$("savedAvatarNetworkCheck"),networkStatus=$("savedAvatarNetworkStatus"),start=$("savedAvatarStart"),stopBtn=$("savedAvatarStop"),
     speak=$("savedAvatarSpeak"),notice=$("savedAvatarStatus"),consent=$("savedAvatarConsent"),
     usage=$("savedAvatarUsage"),voiceConsent=$("savedAvatarVoiceConsent"),
     media=$("savedAvatarVideo"),idle=$("avatarIdle");
-  let state="idle",checkReadyUntil=0,instance=null,generation=0,audioAbort=null,checkBusy=false,checkUser=null;
+  let state="idle",checkReadyUntil=0,instance=null,generation=0,audioAbort=null,checkBusy=false,networkBusy=false,checkUser=null;
   let scope=null;
   const report=message=>notice.textContent=message;
   const eligible=()=>{const s=getState();return !!s.signedIn&&!!s.user&&!!s.acknowledged&&!s.hidden&&!s.busy;};
@@ -32,8 +32,9 @@ export function mountSavedAvatarQA({client,root,getState,onVideoChange=()=>{},on
   function sync(){
     const s=getState();
     const ok=eligible();
-    check.disabled=checkBusy||active()||!ok;
-    start.disabled=active()||checkBusy||!ok||Date.now()>checkReadyUntil||checkUser!==s.user||!consent.checked||!usage.checked;
+    check.disabled=checkBusy||networkBusy||active()||!ok;
+    networkCheck.disabled=networkBusy||checkBusy||active();
+    start.disabled=active()||checkBusy||networkBusy||!ok||Date.now()>checkReadyUntil||checkUser!==s.user||!consent.checked||!usage.checked;
     stopBtn.disabled=!active()||state==="stopping";
     speak.disabled=state!=="ready"||!ok||!voiceConsent.checked||!s.reply||s.reply.length>1200||instance?.closed||instance?.tracks?.get("audio")?.readyState!=="live"||instance?.tracks?.get("video")?.readyState!=="live";
     if(active()&&state!=="stopping"&&scope&&(s.user!==scope.user||!s.signedIn||!s.acknowledged||s.hidden||!consent.checked||!usage.checked))void stop("Video ended because the account, consent, or page changed.");
@@ -134,6 +135,25 @@ export function mountSavedAvatarQA({client,root,getState,onVideoChange=()=>{},on
     }catch(e){if(token===generation){state="ready";report("Tatiana video reply failed: "+(e?.message||"Unknown error."));}}
     finally{if(audioAbort===controller)audioAbort=null;sync();}
   }
+  async function checkPhoneNetwork(){
+    if(networkCheck.disabled)return;
+    networkBusy=true;sync();
+    networkStatus.textContent="Checking the phone's WebSocket connection to Daily (no room or video)...";
+    let probe=null;
+    try{
+      const sdk=await loadDaily();
+      probe=sdk.createCallObject();
+      if(typeof probe.testWebsocketConnectivity!=="function")throw Error("This Daily library does not support the browser connection check.");
+      const result=await probe.testWebsocketConnectivity();
+      const outcome=result?.result;
+      if(outcome==="passed")networkStatus.textContent="Phone-to-Daily WebSocket check passed. This does not prove a video room can join; no paid video started.";
+      else if(outcome==="warning")networkStatus.textContent="Phone-to-Daily check WARNING: some regions could not connect. No paid video started.";
+      else if(outcome==="failed")networkStatus.textContent="Phone-to-Daily check FAILED: the phone could not establish WebSocket connections. No paid video started.";
+      else networkStatus.textContent="Phone-to-Daily check "+(outcome==="aborted"?"was cancelled.":"was inconclusive.")+" No paid video started.";
+    }catch(e){networkStatus.textContent="Phone-to-Daily check could not complete: "+(e?.message||"Unknown error.")+" No paid video started.";}
+    finally{if(probe)try{await probe.destroy()}catch{}networkBusy=false;sync();}
+  }
+  networkCheck.addEventListener("click",checkPhoneNetwork);
   check.addEventListener("click",checkSetup);
   start.addEventListener("click",begin);
   stopBtn.addEventListener("click",()=>void stop());
