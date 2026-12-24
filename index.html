@@ -37,12 +37,12 @@
 <p class="note">Secure staging login check only. This does not start video, send photos, or use Daily or LemonSlice video credits.</p>
 <button id="avatarAuthCheck" type="button" class="secondary">Check secure avatar login (no video)</button>
 <p id="avatarAuthCheckStatus" role="status" aria-live="polite">Log in, then check whether the staging avatar backend accepts your session.</p>
-<p class="note">The saved video transport code is restored. Session authentication between the website and staging service is not connected yet. No video session can start from this preview.</p>
+<p class="note">The no-video authentication check above verifies your staging login with the avatar backend. The actual avatar video connection has not been enabled or tested; no video session can start from this preview.</p>
 <label>Test image (JPEG or PNG, under 2 MB)<input id="avatarPhoto" type="file" accept="image/jpeg,image/png" disabled></label>
 <p><label><input id="avatarOwnPhoto" type="checkbox" disabled> I am an adult and own this photo or have a synthetic adult image.</label></p>
 <p><label><input id="avatarPhotoConsent" type="checkbox" disabled> I consent to this test image being sent to LemonSlice when testing is enabled.</label></p>
 <button id="avatarStart" type="button" disabled aria-describedby="avatarStatus">Start private video test</button>
-<p id="avatarStatus" role="status">Not connected: secure staging authentication must be verified first. No credits will be used.</p>
+<p id="avatarStatus" role="status">Video testing remains disabled pending video-service configuration and separate safety checks. No video credits will be used.</p>
 </div>
 </div><div id="talkBeta" style="border:1px solid #80673e;border-radius:12px;padding:14px;margin-top:16px">
 <h3 style="margin-top:0">Talk to LifeTwin</h3>
