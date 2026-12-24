@@ -108,7 +108,15 @@ export class AvatarVideoSession {
         this.tracks.delete(type);this.media.srcObject=this.tracks.size?new MediaStream([...this.tracks.values()]):null;
       });
       this.call.on("participant-left",({participant})=>{if(participant?.session_id===this.remote)this.stop("Avatar left the video room.")});
-      this.call.on("error",()=>this.stop("Video room disconnected."));
+      this.call.on("error",event=>{
+        // Daily has safe error categories for connection, token, and room failures.
+        // Never show URLs, tokens, or raw provider payloads.
+        const kind=typeof event?.error?.type==="string"?event.error.type:"unknown";
+        const stage=kind==="connection-error"&&typeof event?.error?.details?.on==="string"?event.error.details.on:"";
+        const known=new Set(["connection-error","not-allowed","no-room","exp-room","exp-token","nbf-room","nbf-token","meeting-full","end-of-life","ejected"]);
+        const category=known.has(kind)?kind:"unknown";
+        void this.stop("Daily video connection failed ("+category+(stage?", "+stage:"")+").");
+      });
       this.call.on("left-meeting",()=>this.stop("Video room ended."));
       await this.call.join({url:room_url,token:viewer_token,startAudioOff:true,startVideoOff:true});
       if(this.closed)throw new Error("Video session closed.");
