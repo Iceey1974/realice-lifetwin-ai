@@ -83,26 +83,29 @@ export function mountLiveKitQA({client,root,getState,onBeforeStart=()=>{},onVide
   // nonce-bound worker ready packet, authenticated room, all consents and sound
   // permission (or a successful explicit user sound-unlock gesture).
   if(!valid(a)||a.sent||!a.joined||!a.worker||!a.videoTrack||(!a.room.canPlaybackAudio&&!a.soundAuthorized))return;
-  a.sent=true;a.voiceStage="requesting";waiting(a);
+  a.sent=true;a.voiceStage="requesting";a.bridgeFailureStage=null;waiting(a);
   try{
    const {data:s,error:sessionError}=await client.auth.getSession();
    if(sessionError||s?.session?.user?.id!==a.user||!valid(a))throw Error("Staging login no longer valid.");
    waiting(a);
+   a.bridgeFailureStage="request";
    const {data,error}=await client.functions.invoke("lifetwin-voice-beta",{
     headers:{Authorization:"Bearer "+s.session.access_token},
     body:{text:GREETING,voice_mode:"standard",disclosure_acknowledged:true,voice_consent:true}
    });
    if(error||!(data instanceof Blob)||!data.type.startsWith("audio/"))throw Error("Existing staging voice could not produce audio.");
    if(!valid(a))return;
+   a.bridgeFailureStage="decode";
    const bytes=await decodeSpeech(data);
    if(!valid(a))return;
+   a.bridgeFailureStage="publish";
    a.voiceStage="sending";waiting(a);
    for(const packet of speechPackets(bytes)){
     if(!valid(a))return;
     await a.room.localParticipant.publishData(packet,{reliable:true,topic:AUDIO_TOPIC,destinationIdentities:[a.worker]});
    }
    if(valid(a)){a.voiceStage="sent";waiting(a);}
-  }catch{if(valid(a))await stop("Tatiana voice bridge failed; video stopped. No automatic retry.");}
+  }catch{if(valid(a))await stop("Tatiana voice bridge failed at "+(a.bridgeFailureStage==="request"?"voice request":a.bridgeFailureStage==="decode"?"audio decoding":a.bridgeFailureStage==="publish"?"LiveKit packet delivery":"session verification")+"; video stopped. No automatic retry.");}
  }
  function markFrame(a,track){
   if(!track||!valid(a)||track!==a.videoTrack||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
