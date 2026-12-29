@@ -69,7 +69,7 @@ export function mountLiveKitQA({client,root,getState,onBeforeStart=()=>{},onVide
  async function stop(message="Video test stopped."){
   if(stopping)return;stopping=true;
   generation++;const a=active;const detail=a?.joined?mediaSummary(a):"";active=null;
-  if(a){clearTimeout(a.timer);try{a.videoCleanup?.();a.videoTrack?.detach(video);a.audioTrack?.detach(audio)}catch{}
+  if(a){a.voiceAbort?.abort();clearTimeout(a.timer);try{a.videoCleanup?.();a.videoTrack?.detach(video);a.audioTrack?.detach(audio)}catch{}
    try{await a.room?.disconnect()}catch{}}
   video.pause();audio.pause();video.srcObject=null;audio.srcObject=null;video.hidden=true;video.style.opacity="1";idle.hidden=false;
   idle.textContent="Avatar video is not connected yet.";
@@ -83,17 +83,20 @@ export function mountLiveKitQA({client,root,getState,onBeforeStart=()=>{},onVide
   // nonce-bound worker ready packet, authenticated room, all consents and sound
   // permission (or a successful explicit user sound-unlock gesture).
   if(!valid(a)||a.sent||!a.joined||!a.worker||!a.videoTrack||(!a.room.canPlaybackAudio&&!a.soundAuthorized))return;
-  a.sent=true;a.voiceStage="requesting";a.bridgeFailureStage=null;waiting(a);
+  a.voiceAbort=new AbortController();a.sent=true;a.voiceStage="requesting";a.bridgeFailureStage=null;waiting(a);
   try{
    const {data:s,error:sessionError}=await client.auth.getSession();
    if(sessionError||s?.session?.user?.id!==a.user||!valid(a))throw Error("Staging login no longer valid.");
    waiting(a);
    a.bridgeFailureStage="request";
-   const {data,error}=await client.functions.invoke("lifetwin-voice-beta",{
-    headers:{Authorization:"Bearer "+s.session.access_token},
-    body:{text:GREETING,voice_mode:"standard",disclosure_acknowledged:true,voice_consent:true}
+   const response=await fetch("https://tpvufknvndmmueggwqqb.supabase.co/functions/v1/lifetwin-voice-beta",{
+    method:"POST",headers:{Authorization:"Bearer "+s.session.access_token,apikey:"sb_publishable_P-EJPAhE1KCF-2bwMpagUA_ws3MFRuR","Content-Type":"application/json"},
+    body:JSON.stringify({text:GREETING,voice_mode:"standard",disclosure_acknowledged:true,voice_consent:true}),
+    signal:a.voiceAbort.signal
    });
-   if(error||!(data instanceof Blob)||!data.type.startsWith("audio/"))throw Error("Existing staging voice could not produce audio.");
+   if(!response.ok||!response.headers.get("content-type")?.startsWith("audio/"))throw Error("Existing staging voice could not produce audio.");
+   const data=await response.blob();
+   if(!data.size||data.size>2*1024*1024)throw Error("Invalid audio size.");
    if(!valid(a))return;
    a.bridgeFailureStage="decode";
    const bytes=await decodeSpeech(data);
